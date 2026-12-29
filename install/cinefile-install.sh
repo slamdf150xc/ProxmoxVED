@@ -21,7 +21,7 @@ msg_ok "Installed Dependencies"
 
 NODE_VERSION="22" setup_nodejs
 
-GH_INCLUDE_PRERELEASE=1 fetch_and_deploy_gh_release "cinefile" "itsANHonor/Cinefile" "tarball"
+fetch_and_deploy_gh_release "cinefile" "itsANHonor/Cinefile" "tarball" "v2.1.0-rc.3"
 
 msg_info "Building Cinefile"
 cd /opt/cinefile/client

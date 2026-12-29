@@ -37,14 +37,14 @@ function update_script() {
     exit
   fi
 
-  if GH_INCLUDE_PRERELEASE=1 check_for_gh_release "cinefile" "itsANHonor/Cinefile"; then
+  if check_for_gh_release "cinefile" "itsANHonor/Cinefile" "v2.1.0-rc.3" "Pinned to v2.1.0-rc.3 for barcode scanning"; then
     msg_info "Stopping Services"
     systemctl stop cinefile cinefile-readonly
     msg_ok "Stopped Services"
 
     create_backup /opt/cinefile/.env /opt/cinefile/data
 
-    GH_INCLUDE_PRERELEASE=1 CLEAN_INSTALL=1 fetch_and_deploy_gh_release "cinefile" "itsANHonor/Cinefile" "tarball"
+    CLEAN_INSTALL=1 fetch_and_deploy_gh_release "cinefile" "itsANHonor/Cinefile" "tarball" "v2.1.0-rc.3"
 
     restore_backup
 
