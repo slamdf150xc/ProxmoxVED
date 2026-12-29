@@ -37,14 +37,14 @@ function update_script() {
     exit
   fi
 
-  if check_for_gh_release "cinefile" "itsANHonor/Cinefile"; then
+  if GH_INCLUDE_PRERELEASE=1 check_for_gh_release "cinefile" "itsANHonor/Cinefile"; then
     msg_info "Stopping Services"
     systemctl stop cinefile cinefile-readonly
     msg_ok "Stopped Services"
 
     create_backup /opt/cinefile/.env /opt/cinefile/data
 
-    CLEAN_INSTALL=1 fetch_and_deploy_gh_release "cinefile" "itsANHonor/Cinefile" "tarball"
+    GH_INCLUDE_PRERELEASE=1 CLEAN_INSTALL=1 fetch_and_deploy_gh_release "cinefile" "itsANHonor/Cinefile" "tarball"
 
     restore_backup
 
