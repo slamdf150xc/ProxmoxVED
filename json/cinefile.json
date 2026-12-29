@@ -1,0 +1,65 @@
+{
+  "name": "Cinefile",
+  "slug": "cinefile",
+  "categories": [
+    13
+  ],
+  "date_created": "2026-12-29",
+  "type": "ct",
+  "updateable": true,
+  "privileged": false,
+  "interface_port": 3000,
+  "documentation": "https://github.com/itsANHonor/Cinefile#readme",
+  "website": "https://github.com/itsANHonor/Cinefile",
+  "repository": "https://github.com/itsANHonor/Cinefile",
+  "logo": "https://cdn.jsdelivr.net/gh/itsANHonor/Cinefile@main/client/public/icon-512.png",
+  "description": "Cinefile is a self-hosted web application for cataloging, organizing, and showcasing personal physical video media collections (4K UHD, Blu-ray, DVD, LaserDisc, VHS, and Digital) with TMDb metadata, virtual shelf mapping, Letterboxd sync, collection statistics, and an optional MCP server.",
+  "install_methods": [
+    {
+      "type": "default",
+      "script": "ct/cinefile.sh",
+      "config_path": "/opt/cinefile/.env",
+      "resources": {
+        "cpu": 2,
+        "ram": 2048,
+        "hdd": 8,
+        "os": "Debian",
+        "version": "13"
+      }
+    }
+  ],
+  "default_credentials": {
+    "username": null,
+    "password": null
+  },
+  "app_vars": [
+    {
+      "name": "var_admin_password",
+      "label": "Admin Password",
+      "type": "password",
+      "secret": true,
+      "help": "Password for the admin panel on port 3001. Leave empty to generate a random password in /opt/cinefile/.env"
+    },
+    {
+      "name": "var_tmdb_api_key",
+      "label": "TMDb API Key",
+      "type": "password",
+      "secret": true,
+      "help": "Optional TMDb v3 API key for movie/TV search and metadata. Can also be configured in Settings after install"
+    }
+  ],
+  "notes": [
+    {
+      "text": "Cinefile runs two services: a public read-only view on port 3000 (cinefile-readonly) and the full admin API/panel on port 3001 (cinefile). Keep port 3001 restricted to your LAN or VPN.",
+      "type": "warning"
+    },
+    {
+      "text": "Admin password, session secret, and optional TMDb/MCP keys are stored in /opt/cinefile/.env. Restart both services (systemctl restart cinefile cinefile-readonly) after editing it.",
+      "type": "info"
+    },
+    {
+      "text": "Application data (SQLite database and uploaded cover images) is stored in /opt/cinefile/data.",
+      "type": "info"
+    }
+  ]
+}
