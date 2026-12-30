@@ -1,0 +1,54 @@
+{
+  "name": "Wazuh",
+  "slug": "wazuh",
+  "categories": [
+    6,
+    9
+  ],
+  "date_created": "2026-12-30",
+  "type": "ct",
+  "updateable": true,
+  "privileged": false,
+  "interface_port": 443,
+  "documentation": "https://documentation.wazuh.com/5.0/index.html",
+  "website": "https://wazuh.com/",
+  "repository": "https://github.com/wazuh/wazuh",
+  "logo": "https://cdn.jsdelivr.net/gh/selfhst/icons@main/webp/wazuh.webp",
+  "description": "Wazuh 5.0 is a unified open-source XDR and SIEM platform featuring an OpenSearch 3 indexer, direct manager-to-indexer ingestion with the Wazuh Common Schema (WCS), and a web dashboard for threat detection, compliance, and endpoint monitoring.",
+  "install_methods": [
+    {
+      "type": "default",
+      "script": "ct/wazuh.sh",
+      "config_path": "/etc/wazuh-manager/wazuh-manager.conf",
+      "resources": {
+        "cpu": 4,
+        "ram": 8192,
+        "hdd": 50,
+        "os": "Ubuntu",
+        "version": "24.04"
+      }
+    }
+  ],
+  "default_credentials": {
+    "username": "admin",
+    "password": null
+  },
+  "notes": [
+    {
+      "text": "Retrieve the generated admin password inside the container with: grep '^WAZUH_INDEXER_ADMIN_PASSWORD=' /etc/wazuh-indexer/export/credentials.env | cut -d= -f2-",
+      "type": "info"
+    },
+    {
+      "text": "For optimal OpenSearch 3 / Wazuh Indexer stability inside an unprivileged LXC container, ensure vm.max_map_count is set to at least 262144 on the Proxmox VE host (sysctl -w vm.max_map_count=262144).",
+      "type": "warning"
+    },
+    {
+      "text": "Wazuh 5.0 agents communicate on port 1517/TCP and enroll using tokens generated via /var/wazuh-manager/bin/wazuh-manager-authd --create-enrollment-token --address <IP>. Production deployments with 90-day retention recommend at least 120 GB of storage.",
+      "type": "info"
+    },
+    {
+      "text": "In-place upgrades from Wazuh 4.x to 5.0 are not supported. Deploy a fresh Wazuh 5.0 container and migrate data from 4.14 using wazuh-migrate.sh.",
+      "type": "warning"
+    }
+  ]
+}
