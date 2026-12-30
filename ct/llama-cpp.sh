@@ -1,12 +1,13 @@
 #!/usr/bin/env bash
+_CS_DEFAULT_URL="https://raw.githubusercontent.com/community-scripts/DevScripts/main"
 _cs_boot="${COMMUNITY_SCRIPTS_CORE_DIR:-$(dirname "${BASH_SOURCE[0]}")/../../core}/core/build.func"
 source "$_cs_boot" 2>/dev/null || source <(curl -fsSL "${COMMUNITY_SCRIPTS_CORE_URL:-https://raw.githubusercontent.com/community-scripts/core/main}/core/build.func")
 # Copyright (c) 2021-2026 community-scripts ORG
 # Author: MickLesk (CanbiZ)
-# License: MIT | https://github.com/community-scripts/ProxmoxVED/raw/main/LICENSE
+# License: MIT | https://github.com/community-scripts/DevScripts/raw/main/LICENSE
 # Source: https://github.com/ggml-org/llama.cpp
 
-APP="llama-cpp"
+APP="Llama-CPP"
 var_tags="${var_tags:-ai;llm}"
 var_cpu="${var_cpu:-4}"
 var_ram="${var_ram:-8192}"
@@ -14,9 +15,11 @@ var_disk="${var_disk:-30}"
 var_os="${var_os:-debian}"
 var_version="${var_version:-13}"
 var_gpu="${var_gpu:-yes}"
-#var_arm64="${var_arm64:-no}" # unset = ask the user; set yes/no only when verified
+var_arm64="${var_arm64:-yes}"
 var_unprivileged="${var_unprivileged:-1}"
-var_testurl="${var_testurl:-https://github.com/community-scripts/ProxmoxVED/issues/2124}"
+var_testurl="${var_testurl:-https://github.com/community-scripts/DevScripts/issues/2828}"
+
+export var_api_key="${var_api_key:-}"
 
 header_info "$APP"
 variables
@@ -33,29 +36,16 @@ function update_script() {
     exit
   fi
 
-  if check_for_gh_release "llama-cpp" "ggml-org/llama.cpp"; then
-    msg_info "Stopping Service"
+  if GH_INCLUDE_PRERELEASE=1 check_for_gh_release "llama-cpp" "ggml-org/llama.cpp" "" "" "b"; then
+    msg_info "Stopping llama.cpp"
     systemctl stop llama-cpp
-    msg_ok "Stopped Service"
+    msg_ok "Stopped llama.cpp"
 
-    # Keep the build variant the install picked; the CPU tarball would otherwise
-    # overwrite a Vulkan install and quietly end GPU offload.
-    #
-    # rocm reads as vulkan: upstream publishes no Linux ROCm build, so anything
-    # recorded as rocm predates that being noticed and would otherwise fail
-    # every update on an asset that does not exist.
-    LLAMA_BACKEND="$(cat /opt/llama-cpp_data/.backend 2>/dev/null || echo cpu)"
-    case "$LLAMA_BACKEND" in
-    vulkan | rocm) LLAMA_ASSET="llama-*-bin-ubuntu-vulkan-$(arch_resolve x64 arm64).tar.gz" ;;
-    *) LLAMA_ASSET="llama-*-bin-ubuntu-$(arch_resolve x64 arm64).tar.gz" ;;
-    esac
+    GH_INCLUDE_PRERELEASE=1 CLEAN_INSTALL=1 fetch_and_deploy_gh_release "llama-cpp" "ggml-org/llama.cpp" "prebuild" "latest" "/opt/llama-cpp" "llama-*-bin-ubuntu-vulkan-$(arch_resolve "x64" "arm64").tar.gz" "b"
 
-    CLEAN_INSTALL=1 fetch_and_deploy_gh_release "llama-cpp" "ggml-org/llama.cpp" "prebuild" "latest" "/opt/llama-cpp" "$LLAMA_ASSET"
-    chmod +x /opt/llama-cpp/llama-*
-
-    msg_info "Starting Service"
+    msg_info "Starting llama.cpp"
     systemctl start llama-cpp
-    msg_ok "Started Service"
+    msg_ok "Started llama.cpp"
     msg_ok "Updated successfully!"
   fi
   exit
@@ -68,5 +58,5 @@ description
 msg_ok "Completed Successfully!\n"
 echo -e "${CREATING}${GN}${APP} setup has been successfully initialized!${CL}"
 echo -e "${INFO}${YW}Access it using the following URL:${CL}"
-echo -e "${GATEWAY}${BGN}http://${IP}:8080${CL}"
-echo -e "${INFO}${YW}Change the served model in /opt/llama-cpp.env${CL}"
+echo -e "${GATEWAY}${BGN}http://${IP}:9931${CL}"
+echo -e "${INFO}${YW}API key: /opt/llama-cpp_data/.env (inside the container)${CL}"
